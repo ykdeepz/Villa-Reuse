@@ -7,6 +7,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600&display=swap" rel="stylesheet" />
+  <script>
+    // Apply the saved Browsing/Posting mode before first paint, so a
+    // Posting-mode member never sees the green theme flash first.
+    // (modeSwitch.ts re-applies the same value once the page loads.)
+    try {
+      document.documentElement.dataset.mode =
+        window.localStorage.getItem("vr_mode") === "posting" ? "posting" : "browsing";
+    } catch (e) { /* storage unavailable - the page script sets it instead */ }
+  </script>
   <link rel="stylesheet" href="css/main.css" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f7a3f'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='36' font-weight='bold' fill='white' text-anchor='middle'%3EV%3C/text%3E%3C/svg%3E" />
 </head>
@@ -144,7 +153,7 @@
         </dl>
       </section>
 
-      <section class="card my-section">
+      <section class="card my-section" id="my-listings-section">
         <div class="my-section__head">
           <h2 class="card__title">My listings</h2>
           <a class="btn btn--solid my-section__post" href="donate.html">+ Post an item</a>
@@ -153,7 +162,7 @@
         <div id="my-listings" class="my-listings"></div>
       </section>
 
-      <section class="card my-section">
+      <section class="card my-section" id="my-favorites-section">
         <h2 class="card__title">My favorites</h2>
         <p class="my-section__hint">Items you saved with the heart button on the Home page.</p>
         <div id="my-favorites" class="my-listings"></div>

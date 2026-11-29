@@ -46,12 +46,86 @@ async function bootstrap(): Promise<void> {
   if (summaryCoins) summaryCoins.textContent = String(activeUser.coins);
 
   const list = requireElement<HTMLUListElement>("activity-list");
-  list.append(...ACTIVITY.map(createActivityRow));
+
+  // The activity rows are shortcuts into the parts of the account they
+  // name, and their badges show the signed-in user's real numbers —
+  // they used to be fixed demo counts, and clicking a row did nothing.
+  let unreadCount: number | undefined;
+  try {
+    const res = await fetch("/api/notifications");
+    if (res.ok) {
+      const data = (await res.json()) as { unread?: number };
+      if (typeof data.unread === "number") unreadCount = data.unread;
+    }
+  } catch { /* badge just stays off if the count cannot be loaded */ }
+
+  const realCounts: Record<string, number | undefined> = {
+    donations: getItems().filter((i) => i.donorId === activeUser.id).length,
+    claims: getRequests().filter((r) => r.requesterId === activeUser.id).length,
+    favorites: getFavorites().length,
+    transactions: undefined,
+    notifications: unreadCount,
+  };
+  list.append(...ACTIVITY.map((entry) => createActivityRow({ ...entry, count: realCounts[entry.id] })));
+
+  function scrollToSection(id: string): void {
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 
   list.addEventListener("click", (event) => {
     const row = (event.target as HTMLElement).closest<HTMLButtonElement>(".activity-row");
-    if (row) console.log("Open activity:", row.dataset.id);
+    if (!row) return;
+    switch (row.dataset.id) {
+      case "donations":
+        scrollToSection("my-listings-section");
+        break;
+      case "claims":
+        window.location.href = "requests.html";
+        break;
+      case "favorites":
+        scrollToSection("my-favorites-section");
+        break;
+      case "transactions":
+        scrollToSection("profile-summary");
+        break;
+      case "notifications": {
+        // The header bell opens the real notifications panel.
+        const bell = document.querySelector<HTMLButtonElement>('.header .icon-btn[aria-label="Notifications"]');
+        if (bell) bell.click();
+        break;
+      }
+    }
   });
+
+  // "Do not sell or share my personal info" — a real, saved choice:
+  // confirming stores it in this browser and the button then shows
+  // that the choice is on record.
+  const privacyBtn = document.querySelector<HTMLButtonElement>(".privacy-banner");
+  if (privacyBtn) {
+    const PRIVACY_KEY = "vr_do_not_sell";
+    const reflectPrivacy = (): void => {
+      const saved = window.localStorage.getItem(PRIVACY_KEY) === "1";
+      privacyBtn.textContent = saved
+        ? "Your privacy choice is saved: do not sell or share my personal info ✓"
+        : "Do not sell or share my personal info";
+    };
+    privacyBtn.addEventListener("click", async () => {
+      if (window.localStorage.getItem(PRIVACY_KEY) === "1") {
+        showToast("Your choice is already saved — we do not sell or share your personal info.", "info");
+        return;
+      }
+      const ok = await confirmAction({
+        title: "Do not sell or share my info?",
+        message: "Save your choice that Villa-Reuse must not sell or share your personal information. You can ask us to remove it at any time.",
+        confirmLabel: "Save my choice",
+      });
+      if (!ok) return;
+      window.localStorage.setItem(PRIVACY_KEY, "1");
+      reflectPrivacy();
+      showToast("Choice saved. We will not sell or share your personal info.");
+    });
+    reflectPrivacy();
+  }
 
   requireElement<HTMLButtonElement>("edit-profile").addEventListener("click", () => {
     showToast("Profile details are fixed for the demo accounts — but you can manage your listings and favorites below.", "info");

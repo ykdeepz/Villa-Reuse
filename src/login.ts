@@ -92,7 +92,8 @@ function bootstrapStaffPage(pageRole: string): void {
     const originalLabel = submitBtn.textContent;
     submitBtn.textContent = "Signing in...";
     try {
-      const user = await loginUser(email, pass);
+      const rememberEl = document.getElementById("remember-me");
+      const user = await loginUser(email, pass, rememberEl instanceof HTMLInputElement ? rememberEl.checked : false);
       alert.show(`Welcome, ${user.name}. Opening your ${user.role} tools.`);
       window.setTimeout(() => {
         window.location.href = homeFor(user);
@@ -162,7 +163,8 @@ function bootstrapUnifiedPage(): void {
       const originalLabel = submitBtn.textContent;
       submitBtn.textContent = "Signing in...";
       try {
-        const user = await loginUser(email, pass);
+        const rememberEl = document.getElementById("remember-me");
+        const user = await loginUser(email, pass, rememberEl instanceof HTMLInputElement ? rememberEl.checked : false);
         alert.show(`Welcome, ${user.name}. Opening Villa-Reuse for you.`);
         window.setTimeout(() => {
           window.location.href = homeFor(user);

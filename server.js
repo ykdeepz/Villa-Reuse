@@ -197,7 +197,7 @@ function requireRole(role) {
 
 // ---------------------------------------------------------------- auth API
 app.post("/api/auth/login", (req, res) => {
-  const { email, password } = req.body || {};
+  const { email, password, remember } = req.body || {};
   if (!email || !password) return res.status(400).json({ error: "Email and password are required." });
   const row = db.prepare("SELECT * FROM users WHERE email = ?").get(String(email).trim().toLowerCase());
   if (!row) return res.status(401).json({ error: "No account with that email." });
@@ -208,10 +208,17 @@ app.post("/api/auth/login", (req, res) => {
   }
   const user = JSON.parse(row.data);
   if (user.status === "Suspended") return res.status(403).json({ error: "This account is suspended." });
+  // "Remember me" (the sign-in checkbox) keeps the session for 30 days
+  // and makes the cookie persistent; without it the session lasts 12
+  // hours and the cookie goes away when the browser closes.
+  const lifetimeMs = remember ? 1000 * 60 * 60 * 24 * 30 : 1000 * 60 * 60 * 12;
   const token = crypto.randomBytes(32).toString("hex");
   db.prepare("INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, ?)")
-    .run(token, row.id, Date.now() + 1000 * 60 * 60 * 12);
-  res.cookie("vr_session", token, { httpOnly: true, sameSite: "lax", path: "/" });
+    .run(token, row.id, Date.now() + lifetimeMs);
+  res.cookie("vr_session", token, {
+    httpOnly: true, sameSite: "lax", path: "/",
+    ...(remember ? { maxAge: lifetimeMs } : {}),
+  });
   res.json({ user: publicUser(user) });
 });
 
@@ -643,6 +650,37 @@ app.use((req, res, next) => {
   const p = decodeURIComponent(req.path);
   if (BLOCKED_FILES.has(p) || BLOCKED_PREFIXES.some((pre) => p === pre || p.startsWith(pre + "/")) || p.split("/").some((seg) => seg.startsWith("."))) {
     return res.status(404).send("404 Not Found");
+  }
+  next();
+});
+// ------------------------------------------------------------ page gating
+// The app pages used to be served to anyone, signed in or not, and the
+// page's own script only redirected to the sign-in page after its async
+// session check came back — so visitors saw the homepage (with its
+// placeholder header values) for a moment and were then flipped to the
+// login page. The gate below answers page requests before any HTML is
+// sent: no valid session, no app page. The client-side check in
+// initSession() stays as a second line of defence for sessions that
+// expire while a page is open.
+const PROTECTED_PAGES = new Set([
+  "/", "/index.html", "/donate.html", "/requests.html", "/profile.html",
+  "/impact.html", "/moderation.html", "/admin.html",
+]);
+const ROLE_HOME = {
+  "Community Member": "/index.html",
+  "Community Moderator": "/moderation.html",
+  "System Administrator": "/admin.html",
+};
+app.use((req, res, next) => {
+  if (req.method !== "GET") return next();
+  const user = sessionUser(req);
+  if (PROTECTED_PAGES.has(req.path)) {
+    if (!user) return res.redirect("/login.html");
+    if (user.status === "Suspended") return res.redirect("/login.html");
+  }
+  // Already signed in? The sign-in page has nothing for you — go home.
+  if (req.path === "/login.html" && user && user.status !== "Suspended") {
+    return res.redirect(ROLE_HOME[user.role] || "/index.html");
   }
   next();
 });

@@ -36,4 +36,11 @@
 
   --shadow-card: 0 1px 2px rgba(20, 35, 26, 0.05);
   --shadow-hover: 0 10px 24px rgba(20, 35, 26, 0.1);
+
+  /* Glass surfaces (see components/glass.css) */
+  --glass-bg: rgba(255, 255, 255, 0.58);
+  --glass-bg-strong: rgba(255, 255, 255, 0.82);
+  --glass-border: rgba(255, 255, 255, 0.65);
+  --glass-shadow: 0 8px 32px rgba(20, 35, 26, 0.1);
+  --glass-blur: 16px;
 }

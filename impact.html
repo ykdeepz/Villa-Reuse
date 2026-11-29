@@ -7,6 +7,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600&display=swap" rel="stylesheet" />
+  <script>
+    // Apply the saved Browsing/Posting mode before first paint, so a
+    // Posting-mode member never sees the green theme flash first.
+    // (modeSwitch.ts re-applies the same value once the page loads.)
+    try {
+      document.documentElement.dataset.mode =
+        window.localStorage.getItem("vr_mode") === "posting" ? "posting" : "browsing";
+    } catch (e) { /* storage unavailable - the page script sets it instead */ }
+  </script>
   <link rel="stylesheet" href="css/main.css" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f7a3f'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='36' font-weight='bold' fill='white' text-anchor='middle'%3EV%3C/text%3E%3C/svg%3E" />
 </head>
@@ -25,7 +34,7 @@
       <div class="coins" aria-label="ReUse Coins balance">
         <span class="coins__icon">$</span>
         <span class="coins__label">ReUse Coins</span>
-        <span class="coins__value">120</span>
+        <span class="coins__value" id="coin-balance">120</span>
       </div>
       <button class="icon-btn" aria-label="Notifications">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
@@ -106,7 +115,7 @@
             <span class="qr" id="qr-code" aria-hidden="true"></span>
             <div>
               <p class="chain-chip__title">Villa chain #7821</p>
-              <p class="chain-chip__note">Scan to view this item's journey</p>
+              <p class="chain-chip__note">This item's journey, link by link, is counted below</p>
             </div>
           </div>
 

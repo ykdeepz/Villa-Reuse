@@ -1,0 +1,263 @@
+/* Glassmorphism pass — translucent, blurred surfaces over a soft
+ * tinted backdrop, plus the hover states that tie the system together.
+ *
+ * The glass tints are white/cream/green at low opacity, so they sit on
+ * the existing palette in both modes; anything below that needs the
+ * accent colour uses the palette variables, which the Posting theme
+ * (components/mode-theme.css, imported after this file) re-points at
+ * gold. Status badges are NOT touched here — they keep their own
+ * colours in both modes. */
+
+/* Soft tinted backdrop: the glass panels need colour behind them to
+   refract, so the page background gains gentle washes of the palette's
+   own tints (lime, green tint, cream) over the usual background. */
+body {
+  background:
+    radial-gradient(720px 480px at 10% -6%, rgba(188, 217, 160, 0.5), rgba(188, 217, 160, 0) 65%),
+    radial-gradient(840px 560px at 98% 6%, rgba(217, 236, 214, 0.8), rgba(217, 236, 214, 0) 60%),
+    radial-gradient(780px 640px at 55% 110%, rgba(243, 236, 224, 0.95), rgba(243, 236, 224, 0) 62%),
+    var(--c-bg);
+  background-attachment: fixed;
+}
+
+/* ------------------------------------------------ white glass panels */
+.card,
+.form-section,
+.summary-card,
+.data-table-wrapper,
+.request-card,
+.mode-switch,
+.access-denied-card,
+.portal-card,
+.my-item,
+.my-empty,
+.notif-panel,
+.role-section {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.5);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.5);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+/* Stronger glass where readability matters most (sign-in, dialogs). */
+.login-card,
+.modal-dialog {
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.5);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.5);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+/* ------------------------------------------------ tinted glass panels */
+.sidebar-card,
+.balance-panel {
+  background: rgba(243, 236, 224, 0.62);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.coin-suggestion {
+  background: rgba(217, 236, 214, 0.55);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.stat-card:not(.stat-card--primary) {
+  background: rgba(243, 236, 224, 0.6);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.stat-card--primary {
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+/* ------------------------------------------------ chrome: header + sidebar */
+.header {
+  background: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  backdrop-filter: blur(18px) saturate(1.6);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 4px 24px rgba(20, 35, 26, 0.06);
+}
+
+.sidebar {
+  background: rgba(251, 250, 246, 0.66);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+}
+
+/* ------------------------------------------------ hero + dark banners */
+.hero {
+  background: linear-gradient(120deg, var(--c-green-900), var(--c-green-700));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: var(--glass-shadow);
+}
+
+.hero__stats {
+  background: rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.insight-banner {
+  background: linear-gradient(120deg, var(--c-green-900), rgba(18, 58, 36, 0.88));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: var(--glass-shadow);
+}
+
+/* ------------------------------------------------ inputs + small glass */
+.field__input,
+.search,
+.header__search,
+.filter-select {
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.chip:not(.chip--active) {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.upload-zone {
+  background: rgba(242, 248, 239, 0.6);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.chain-chip {
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+}
+
+/* ================================================================ hovers */
+/* Cards lift toward the reader. */
+.card,
+.request-card,
+.summary-card,
+.my-item,
+.stat-card {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+
+.card:hover,
+.request-card:hover,
+.summary-card:hover,
+.my-item:hover,
+.stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-hover), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  border-color: rgba(255, 255, 255, 0.9);
+}
+
+/* Buttons: every small action button gets the same lift + shadow. */
+.btn--sm {
+  transition: background 0.15s, color 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+
+.btn--sm:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 12px rgba(20, 35, 26, 0.18);
+}
+
+.btn--sm:active { transform: scale(0.97); }
+
+.btn--submit-login:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(20, 35, 26, 0.22);
+}
+
+.btn--outline:hover,
+.btn--ghost:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 12px rgba(20, 35, 26, 0.1);
+}
+
+.icon-btn {
+  transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+
+.icon-btn:hover {
+  border-color: var(--c-green-600);
+  transform: translateY(-1px);
+  box-shadow: 0 5px 12px rgba(20, 35, 26, 0.14);
+}
+
+a.coins { transition: transform 0.15s, box-shadow 0.15s; }
+a.coins:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 12px rgba(20, 35, 26, 0.12);
+}
+
+.avatar { transition: transform 0.15s, box-shadow 0.15s; }
+a.avatar:hover,
+.avatar:hover {
+  transform: scale(1.06);
+  box-shadow: 0 0 0 3px var(--c-green-100);
+}
+
+.header__logo { transition: transform 0.15s; }
+.header__brand:hover .header__logo { transform: scale(1.06); }
+
+/* Navigation + rows */
+.sidebar__link { transition: background 0.15s, transform 0.15s; }
+.sidebar__link:hover { transform: translateX(3px); }
+
+.activity-row { transition: background 0.15s; }
+.activity-row__chevron { transition: transform 0.15s; }
+.activity-row:hover .activity-row__chevron { transform: translateX(3px); }
+
+.contributor { transition: background 0.15s; border-radius: var(--radius-sm); }
+.contributor:hover { background: rgba(255, 255, 255, 0.55); }
+
+.notif-item { transition: background 0.15s; }
+.notif-item:hover { background: rgba(20, 35, 26, 0.045); }
+
+/* Tabs, chips, segmented controls */
+.tab-btn { border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
+.tab-btn:hover { background: rgba(20, 35, 26, 0.05); }
+
+.chip { transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.15s, box-shadow 0.15s; }
+.chip:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 12px rgba(20, 35, 26, 0.12);
+}
+
+.segmented__option { transition: background 0.15s, color 0.15s; }
+.segmented__option:not(.segmented__option--active):hover { background: rgba(20, 35, 26, 0.05); }
+
+.mode-switch__btn:not(.mode-switch__btn--active):hover { background: rgba(20, 35, 26, 0.05); }
+
+.filter-select { transition: border-color 0.15s, box-shadow 0.15s; }
+.filter-select:hover { border-color: var(--c-green-600); }
+
+/* Text links that only changed colour before */
+.hero__link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.login-other__links a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.back-link { transition: color 0.15s, transform 0.15s; }
+.back-link:hover { transform: translateX(-2px); }
+
+/* Keyboard users get a clear focus ring in the current mode's accent. */
+:focus-visible {
+  outline: 2px solid var(--c-green-600);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card, .request-card, .summary-card, .my-item, .stat-card,
+  .btn--sm, .chip, .icon-btn, .sidebar__link, a.coins, .avatar {
+    transition: none;
+  }
+  .card:hover, .request-card:hover, .summary-card:hover,
+  .my-item:hover, .stat-card:hover { transform: none; }
+}

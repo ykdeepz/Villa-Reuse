@@ -120,12 +120,14 @@ export async function initSession(redirectOnFail = true): Promise<Profile | null
 }
 
 /** Sign in against the server. Returns the profile, or throws with the
- *  server's error message (wrong password, unknown email, suspended…). */
-export async function loginUser(email: string, password: string): Promise<Profile> {
+ *  server's error message (wrong password, unknown email, suspended…).
+ *  `remember` is the sign-in form's "Remember me" checkbox: it asks the
+ *  server for a 30-day session instead of the usual 12 hours. */
+export async function loginUser(email: string, password: string, remember = false): Promise<Profile> {
   const res = await fetch("/api/auth/login", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({ email, password, remember }),
   });
   const data = (await res.json().catch(() => ({}))) as { user?: Profile; error?: string };
   if (!res.ok || !data.user) {

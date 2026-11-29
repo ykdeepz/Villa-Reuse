@@ -63,7 +63,14 @@ export function syncNavigation(user?: Profile): Profile {
   // (e.g. the sign-in pages have no header actions or sidebar).
   const hasAppChrome = Boolean(document.querySelector(".header__actions"));
   if (hasAppChrome) {
-    if (activeUser.role === "Community Member") mountModeSwitch();
+    if (activeUser.role === "Community Member") {
+      mountModeSwitch();
+    } else {
+      // Staff accounts have no mode switch: clear any mode the
+      // pre-paint script (or an earlier member session in this
+      // browser) left on <html>, so staff pages stay standard green.
+      document.documentElement.removeAttribute("data-mode");
+    }
     mountHeaderSearch();
   }
 

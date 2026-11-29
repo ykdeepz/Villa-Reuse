@@ -49,6 +49,10 @@
 @import "components/listings.css";
 @import "layout/responsive.css";
 
+/* /glassmorphism + unified hover states (before the mode theme so its
+   posting-mode overrides still win) */
+@import "components/glass.css";
+
 /* /posting mode theme (gold throughout for community accounts) */
 @import "components/mode-theme.css";
 

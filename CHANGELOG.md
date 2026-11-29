@@ -31,6 +31,32 @@ The work happened in two rounds:
   fixing everything it found — most importantly a set of ways a
   signed-in member could cheat or break other members' data by
   talking to the API directly (see *Bug hunt and hardening*).
+- **Round 5 — the polish pass.** A page-by-page check for controls
+  that did nothing, placeholder content, and visual glitches, plus a
+  restyle of the flat surfaces into frosted glass. Visiting the site
+  while signed out used to flash the homepage (with its placeholder
+  header numbers) before jumping to the sign-in page — the server
+  now checks the session before it serves any app page, so the
+  redirect happens before a single pixel is drawn. The Profile
+  page's activity rows were decorative (clicking only wrote to the
+  console, and their badges showed fixed demo counts); they now
+  jump to the sections they name and show the member's real numbers.
+  The "Do not sell or share my personal info" button and the
+  "Remember me" checkbox — both previously inert — now do what they
+  say: the privacy choice is saved and shown as saved, and Remember
+  me keeps the session for 30 days instead of 12 hours. Dead links
+  were fixed (the logo and the hero's impact link pointed at `#`),
+  a duplicated "Community Sign In" link on the staff sign-in pages
+  was removed, the Impact page's coin balance (which never updated)
+  got its missing element id, and the chain card no longer invites
+  visitors to scan a decorative pattern as if it were a real QR
+  code. Posting mode also used to flash green before turning gold
+  on every page load; the saved mode is now applied before first
+  paint. The glass restyle itself lives in one new stylesheet
+  (`css/components/glass.css`): translucent blurred panels over a
+  soft tinted backdrop, and a consistent lift-and-shadow hover on
+  every card and button. The palette, the green/gold mode theming,
+  and the status-badge colours are unchanged.
 
 Nothing about the system's purpose changed in either round: neighbors
 donate or exchange pre-loved items, earn ReUse Coins, moderators keep

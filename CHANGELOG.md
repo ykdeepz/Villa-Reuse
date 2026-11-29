@@ -57,6 +57,38 @@ The work happened in two rounds:
   soft tinted backdrop, and a consistent lift-and-shadow hover on
   every card and button. The palette, the green/gold mode theming,
   and the status-badge colours are unchanged.
+- **Round 6 — spacing and mode logic.** Two things the polish pass
+  missed. First, padding: every screen had picked its own spacing,
+  so cards, forms and buttons sat at different distances from page
+  to page. The CSS now has one spacing scale (`--space-1` to
+  `--space-10` in `css/base/variables.css`) and a single stylesheet
+  (`css/components/spacing.css`) that points the page shells, sidebar,
+  header, hero, cards, forms, tables, tabs, buttons, modals and the
+  sign-in card at it — same rhythm everywhere, on desktop and on
+  small screens. Second, the Browsing/Posting logic: the sidebar
+  showed **Post Item** even in Browsing mode, where posting actions
+  do not belong. Posting calls to action are now marked
+  `data-posting-only` and only appear in Posting mode (staff
+  accounts, which have no mode, do not see them either); the same
+  rule covers the Home hero button and the Profile page's post
+  button. The flows around the switch were tightened to match:
+  opening the Post Item page now puts a community account in
+  Posting mode (before, the page could open while the interface
+  still said Browsing), Cancel and "Back to discover" return to
+  Browsing, and the empty states on Home, Requests and Profile no
+  longer jump straight across the modes — in Browsing they offer to
+  switch to Posting first. Three smaller mismatches were fixed in
+  the same pass: Profile's "Claims & exchanges" row landed on the
+  Requests page's Incoming tab instead of the Sent tab it describes
+  (the page now honours `?tab=sent`); a favorite's "View" button went
+  Home without leaving Posting mode, where the favorite never
+  appears (it now switches to Browsing first); and an item's owner
+  was shown the "Report listing" form for their own post — it is
+  removed for owners, and the server now refuses an own-listing
+  report as well. The moderator "Warn" button's message also says
+  what it actually does now: the warning is recorded in the audit
+  log and the report stays open until it is dismissed or the
+  listing is removed.
 
 Nothing about the system's purpose changed in either round: neighbors
 donate or exchange pre-loved items, earn ReUse Coins, moderators keep

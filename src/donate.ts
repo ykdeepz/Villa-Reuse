@@ -5,6 +5,7 @@ import { addItem, initStore } from "./data/systemStore.js";
 import { setActiveUser, initSession } from "./data/profileData.js";
 import type { Profile } from "./data/profileData.js";
 import { syncNavigation } from "./components/navigation.js";
+import { setMode } from "./components/modeSwitch.js";
 import { mountLogout } from "./components/auth.js";
 import { showToast } from "./components/feedback.js";
 import type { Item, Category, ListingType, ItemCondition } from "./types.js";
@@ -16,7 +17,11 @@ function requireElement<T extends HTMLElement>(id: string): T {
 }
 
 async function bootstrap(): Promise<void> {
-  await initSession();
+  const sessionUser = await initSession();
+  // This page IS the Posting side of the app: opening it puts a
+  // community account in Posting mode, so the theme, the sidebar and
+  // the Home feed it returns to all agree with where the member is.
+  if (sessionUser?.role === "Community Member") setMode("posting");
   await initStore();
   const activeUser = syncNavigation();
   mountLogout();
@@ -71,7 +76,14 @@ async function bootstrap(): Promise<void> {
   category.addEventListener("change", refreshCoins);
 
   requireElement<HTMLButtonElement>("cancel-btn").addEventListener("click", () => {
+    // Cancel and "Back to discover" both leave the Posting flow, so
+    // they return the account to Browsing before going Home — the
+    // discover feed the labels promise is the Browsing feed.
+    setMode("browsing");
     window.location.href = "index.html";
+  });
+  document.querySelector(".back-link")?.addEventListener("click", () => {
+    setMode("browsing");
   });
 
   const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]');

@@ -450,6 +450,7 @@ app.post("/api/reports", requireAuth, (req, res) => {
   if (!r.itemId) return res.status(400).json({ error: "itemId is required." });
   const item = getRow("items", r.itemId);
   if (!item) return res.status(404).json({ error: "Item not found." });
+  if (item.donorId === req.user.id) return res.status(400).json({ error: "You cannot report your own listing." });
   const report = {
     id: `rep_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
     itemId: item.id,

@@ -150,7 +150,7 @@ async function bootstrap(): Promise<void> {
             action: "Provider Warning Issued",
             details: `Issued warning for listing #${rep.itemId} based on report: ${rep.reason}`,
           });
-          showToast("A formal reminder about listing guidelines has been logged for the item provider.", "info");
+          showToast("Warning recorded in the audit log for this listing. The report stays open until it is dismissed or the listing is removed.", "info");
         });
       }
 

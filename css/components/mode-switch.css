@@ -1,3 +1,10 @@
+/* Posting-only actions (Post Item links and calls to action) belong to
+   Posting mode. In Browsing mode — and for staff accounts, which have no
+   mode at all — they are not rendered as available actions. */
+:root:not([data-mode="posting"]) [data-posting-only] {
+  display: none !important;
+}
+
 /* Browsing / Posting mode switch (sidebar, unified accounts) */
 .mode-switch {
   margin-bottom: 16px;

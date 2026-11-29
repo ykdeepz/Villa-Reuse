@@ -26,6 +26,19 @@
   --leading-tight: 1.4;
   --leading-normal: 1.5;
 
+  /* Spacing scale — every padding, margin and gap in the app is one of
+     these steps, so screens keep the same rhythm everywhere. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
+  --space-9: 48px;
+  --space-10: 64px;
+
   /* Layout */
   --header-h: 70px;
   --sidebar-w: 206px;

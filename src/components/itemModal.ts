@@ -150,6 +150,11 @@ export function openItemModal(item: Item, onUpdate?: () => void): void {
   modalOverlay.classList.add("modal-overlay--open");
   document.body.style.overflow = "hidden";
 
+  // A member cannot report their own listing — the report section is
+  // for other people's posts, so it is removed for the item's owner
+  // (the server rejects an own-listing report as well).
+  if (isDonor) modalOverlay.querySelector(".report-details")?.remove();
+
   function closeModal(): void {
     modalOverlay?.classList.remove("modal-overlay--open");
     document.body.style.overflow = "";

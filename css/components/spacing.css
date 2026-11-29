@@ -1,0 +1,123 @@
+/* Spacing pass — one rhythm for the whole system.
+ *
+ * The spacing scale lives in base/variables.css (--space-1 … --space-10).
+ * Earlier screens each picked their own padding, so neighbouring cards
+ * could sit at 12px, 18px, 22px and 26px on the same page. The rules
+ * below re-point the shared shells and components at the scale without
+ * changing any colours, glass treatment or hover behaviour. */
+
+/* ---------------------------------------------------------- page shells */
+.header { padding-inline: var(--space-8); }
+
+.content {
+  padding: var(--space-7) var(--space-8) var(--space-10);
+}
+
+.content--narrow { padding-top: var(--space-7); }
+
+.page-shell-wide {
+  padding: var(--space-7) var(--space-8) var(--space-10);
+}
+
+.impact-shell,
+.profile-shell { padding-top: var(--space-8); }
+
+.access-denied-wrapper { padding: var(--space-8) var(--space-5) var(--space-10); }
+.access-denied-card { padding: var(--space-8) var(--space-7); }
+
+/* ------------------------------------------------------------- sidebar */
+.sidebar { padding: var(--space-6) var(--space-5); }
+.sidebar__nav { gap: var(--space-2); }
+.sidebar__link { padding: var(--space-3) var(--space-4); }
+.sidebar-card { padding: var(--space-5); }
+.mode-switch { padding: var(--space-4); margin-bottom: var(--space-5); }
+
+/* ---------------------------------------------------------------- hero */
+.hero { margin-top: var(--space-6); }
+.hero__main { padding: var(--space-8); }
+.hero__stats { padding: var(--space-7); }
+.discover { margin-top: var(--space-8); }
+.toolbar { gap: var(--space-4); margin: var(--space-6) 0; }
+.grid { gap: var(--space-5); }
+
+/* ---------------------------------------------------------------- cards */
+.card { padding: var(--space-6); }
+.card__body { padding: var(--space-5); }
+.stat-card { padding: var(--space-6); }
+.summary-card { padding: var(--space-5) var(--space-6); }
+.request-card { padding: var(--space-5) var(--space-6); gap: var(--space-6); }
+.my-item { padding: var(--space-4); gap: var(--space-4); }
+.my-empty { padding: var(--space-6) var(--space-5); }
+.profile-card { padding: var(--space-7) var(--space-6) var(--space-6); }
+.activity-card { padding: var(--space-7) var(--space-6) var(--space-6); }
+.activity-row { padding: var(--space-4) var(--space-1); }
+.balance-panel { padding: var(--space-4) var(--space-5); }
+.chain-chip { padding: var(--space-4); }
+.contributor { padding: var(--space-4) var(--space-2); }
+.insight-banner { padding: var(--space-6) var(--space-7); }
+
+/* ---------------------------------------------------------------- forms */
+.form-section {
+  margin-top: var(--space-6);
+  padding: var(--space-6) var(--space-7) var(--space-7);
+}
+.form-section__head { margin-bottom: var(--space-6); }
+.field { margin-bottom: var(--space-5); }
+.field__input { padding: var(--space-3) var(--space-4); }
+.coin-suggestion { padding: var(--space-5) var(--space-6); margin-top: var(--space-6); }
+.form-actions { gap: var(--space-3); margin-top: var(--space-7); }
+.upload-zone { padding: var(--space-9) var(--space-5); }
+.segmented__option { padding: var(--space-4) var(--space-3); }
+
+/* ------------------------------------------------------- buttons + tabs */
+.btn { padding: var(--space-3) var(--space-5); }
+.btn--solid,
+.btn--ghost { padding: var(--space-3) var(--space-6); }
+.btn--sm { padding: var(--space-2) var(--space-3); }
+.btn--submit-login { padding: var(--space-4) var(--space-5); }
+.header-logout { padding: var(--space-2) var(--space-4); }
+.coins { padding: var(--space-2) var(--space-4); }
+.chip { padding: var(--space-3) var(--space-4); }
+.tabs-nav { gap: var(--space-2); margin-bottom: var(--space-6); }
+.tab-btn { padding: var(--space-3) var(--space-5); }
+.search { padding: 0 var(--space-4); }
+.filter-select { padding: var(--space-2) var(--space-3); }
+
+/* --------------------------------------------------------------- tables */
+.data-table th { padding: var(--space-3) var(--space-4); }
+.data-table td { padding: var(--space-4); }
+.stats-summary-grid { gap: var(--space-4); margin-bottom: var(--space-7); }
+.requests-grid { gap: var(--space-4); }
+
+/* --------------------------------------------------------------- modals */
+.modal-overlay { padding: var(--space-7) var(--space-5); }
+.modal-dialog { padding: var(--space-7); }
+.confirm-dialog__body { padding: var(--space-7) var(--space-7) var(--space-6); }
+.edit-form { padding: var(--space-7); gap: var(--space-4); }
+.notif-panel { padding: var(--space-4); }
+.notif-item { padding: var(--space-3); }
+
+/* ---------------------------------------------------------- sign-in card */
+.login-wrapper { padding: var(--space-8) var(--space-5) var(--space-10); }
+.login-card { padding: var(--space-7) var(--space-8) var(--space-8); }
+
+/* ------------------------------------------------------------ responsive */
+@media (max-width: 900px) {
+  .header { padding-inline: var(--space-4); }
+  .content { padding: var(--space-5) var(--space-5) var(--space-8); }
+  .page-shell-wide { padding: var(--space-5) var(--space-4) var(--space-8); }
+  .sidebar { padding: var(--space-4); }
+  .hero__main { padding: var(--space-7) var(--space-6); }
+  .hero__stats { padding: var(--space-6); }
+  .form-section { padding: var(--space-5) var(--space-5) var(--space-6); }
+  .impact-shell,
+  .profile-shell { padding-top: var(--space-6); }
+}
+
+@media (max-width: 420px) {
+  .header { padding-inline: var(--space-3); }
+  .content { padding: var(--space-4) var(--space-4) var(--space-7); }
+  .login-card { padding: var(--space-6) var(--space-5); }
+  .modal-dialog { padding: var(--space-5); }
+  .tab-btn { padding: var(--space-3); }
+}

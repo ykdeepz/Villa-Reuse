@@ -1,6 +1,7 @@
 import { getRequests, updateRequestStatus, initStore } from "./data/systemStore.js";
 import { initSession } from "./data/profileData.js";
 import { syncNavigation } from "./components/navigation.js";
+import { getMode, setMode } from "./components/modeSwitch.js";
 import { mountLogout } from "./components/auth.js";
 import { showToast, confirmAction } from "./components/feedback.js";
 import { cancelRequest } from "./data/systemStore.js";
@@ -24,7 +25,17 @@ async function bootstrap(): Promise<void> {
   const countSent = document.getElementById("count-sent") as HTMLElement;
   const listContainer = document.getElementById("requests-list") as HTMLElement;
 
-  let currentTab: "incoming" | "sent" = "incoming";
+  // Other pages link here with a tab in the URL (Profile's "Claims &
+  // exchanges" row means the Sent tab), so honour it instead of always
+  // landing on Incoming.
+  let currentTab: "incoming" | "sent" =
+    new URLSearchParams(window.location.search).get("tab") === "sent" ? "sent" : "incoming";
+  if (currentTab === "sent") {
+    tabIncoming.classList.remove("tab-btn--active");
+    tabSent.classList.add("tab-btn--active");
+    tabIncoming.setAttribute("aria-selected", "false");
+    tabSent.setAttribute("aria-selected", "true");
+  }
 
   function render(): void {
     const allRequests = getRequests();
@@ -52,10 +63,23 @@ async function bootstrap(): Promise<void> {
         </small>
         <div class="empty-actions">
           ${currentTab === "incoming"
-            ? `<a class="btn btn--solid" href="donate.html">Post an item</a>`
-            : `<a class="btn btn--solid" href="index.html">Browse items</a>`}
+            ? getMode() === "posting"
+              ? `<a class="btn btn--solid" href="donate.html">Post an item</a>`
+              : `<button type="button" class="btn btn--solid" data-action="switch-posting">Switch to Posting to share an item</button>`
+            : `<button type="button" class="btn btn--solid" data-action="browse-items">Browse items</button>`}
         </div>
       `;
+      // The empty-state actions follow the mode instead of jumping
+      // across it: sharing starts by switching to Posting, and
+      // browsing starts by switching back to Browsing.
+      empty.querySelector('[data-action="switch-posting"]')?.addEventListener("click", () => {
+        setMode("posting");
+        window.location.href = "donate.html";
+      });
+      empty.querySelector('[data-action="browse-items"]')?.addEventListener("click", () => {
+        setMode("browsing");
+        window.location.href = "index.html";
+      });
       listContainer.append(empty);
       return;
     }

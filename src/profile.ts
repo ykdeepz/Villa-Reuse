@@ -8,6 +8,7 @@ import { confirmAction } from "./components/feedback.js";
 import { renderProfile } from "./components/profileCard.js";
 import { createActivityRow } from "./components/activityList.js";
 import { syncNavigation } from "./components/navigation.js";
+import { getMode, setMode } from "./components/modeSwitch.js";
 import { mountLogout } from "./components/auth.js";
 import { showToast } from "./components/feedback.js";
 
@@ -80,7 +81,9 @@ async function bootstrap(): Promise<void> {
         scrollToSection("my-listings-section");
         break;
       case "claims":
-        window.location.href = "requests.html";
+        // "Claims & exchanges" are the requests this account SENT;
+        // the Requests page opens on that tab when asked.
+        window.location.href = "requests.html?tab=sent";
         break;
       case "favorites":
         scrollToSection("my-favorites-section");
@@ -141,8 +144,14 @@ async function bootstrap(): Promise<void> {
     if (mine.length === 0) {
       listingsEl.innerHTML = `
         <p class="my-empty">You haven't posted any items yet. Share something you no longer need — it takes a minute, and you earn ReUse Coins for it.</p>
-        <div class="empty-actions"><a class="btn btn--solid" href="donate.html">Post the first item</a></div>
+        <div class="empty-actions">${getMode() === "posting"
+          ? `<a class="btn btn--solid" href="donate.html">Post the first item</a>`
+          : `<button type="button" class="btn btn--solid" data-action="switch-posting">Switch to Posting to share an item</button>`}</div>
       `;
+      listingsEl.querySelector('[data-action="switch-posting"]')?.addEventListener("click", () => {
+        setMode("posting");
+        window.location.href = "donate.html";
+      });
       return;
     }
     mine.forEach((item) => {
@@ -272,10 +281,16 @@ async function bootstrap(): Promise<void> {
           <p class="my-item__meta">${escapeHtml(item.category)} · ${escapeHtml(item.condition)} · <strong>${escapeHtml(item.status)}</strong> · Shared by ${escapeHtml(item.donorName)}</p>
         </div>
         <div class="my-item__actions">
-          <a class="btn--sm btn--success" href="index.html" style="text-decoration:none;">View</a>
+          <a class="btn--sm btn--success" href="index.html" data-action="view-fav" style="text-decoration:none;">View</a>
           <button class="btn--sm btn--danger" data-action="unfav" type="button">Remove</button>
         </div>
       `;
+      // Favorites live in the community feed: viewing one goes Home in
+      // Browsing mode, because Posting mode's Home shows only the
+      // member's own listings and the favorite would not be there.
+      row.querySelector('[data-action="view-fav"]')?.addEventListener("click", () => {
+        setMode("browsing");
+      });
       row.querySelector('[data-action="unfav"]')?.addEventListener("click", async () => {
         await toggleFavorite(item.id);
         showToast(`"${item.title}" removed from favorites.`, "info");

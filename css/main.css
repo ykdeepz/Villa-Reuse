@@ -53,6 +53,9 @@
    posting-mode overrides still win) */
 @import "components/glass.css";
 
+/* /one spacing rhythm for every screen (after glass, so the scale wins) */
+@import "components/spacing.css";
+
 /* /posting mode theme (gold throughout for community accounts) */
 @import "components/mode-theme.css";
 
